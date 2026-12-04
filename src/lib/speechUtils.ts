@@ -35,8 +35,7 @@ const bookManifestLoading = new Map<string, Promise<void>>();
 
 /**
  * Load and cache the pre-generated audio manifest for a specific book.
- * Call this when opening a book so all its sentences resolve from static files
- * instead of hitting /api/tts.
+ * Call this when opening a book so all its sentences resolve from static files.
  */
 export function loadBookManifest(bookId: string): Promise<void> {
   if (bookManifestCache.has(bookId)) return Promise.resolve();
@@ -93,7 +92,9 @@ function cancelCurrent() {
  *   1. In-memory blob cache (instant)
  *   2. UI manifest  (/audio/manifest.json — UI phrases)
  *   3. Per-book manifests (/audio/{bookId}/{bookId}.json — book sentences)
- *   4. Dynamic /api/tts (fallback, ~300ms)
+ *
+ * There is no live TTS fallback: text without a pre-generated file stays silent.
+ * Add new phrases to scripts/generate-audio.mjs and re-run it.
  */
 async function resolveAudio(
   text: string,
@@ -121,26 +122,10 @@ async function resolveAudio(
     if (bookPath) return { src: bookPath, isBlob: false };
   }
 
-  if (signal.aborted) return null;
-
-  // 4. Dynamic API (last resort — generates on the fly)
-  const response = await fetch('/api/tts', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, voice, model }),
-    signal,
-  });
-  if (!response.ok || signal.aborted) return null;
-
-  const blob = await response.blob();
-  if (signal.aborted) return null;
-
-  // Cache short texts; skip long book sentences (they'll be in the per-book manifest)
-  if (text.length < 300) {
-    blobCache.set(key, blob);
+  if (process.env.NODE_ENV !== 'production') {
+    console.warn('[TTS] no pre-generated audio for:', text);
   }
-
-  return { src: URL.createObjectURL(blob), isBlob: true };
+  return null;
 }
 
 // ── Public API ───────────────────────────────────────────────────────────────
@@ -209,7 +194,7 @@ export async function speak(text: string, options: SpeakOptions = {}) {
 
 /**
  * Pre-warm audio into the in-memory blob cache.
- * Checks UI manifest and per-book manifests before falling back to /api/tts.
+ * Only pre-generated audio (UI manifest, per-book manifests) is pre-warmed.
  */
 export async function prewarm(texts: string[]): Promise<void> {
   if (typeof window === 'undefined') return;
@@ -235,14 +220,10 @@ export async function prewarm(texts: string[]): Promise<void> {
         }
       }
 
+      if (!staticUrl) return;
+
       try {
-        const response = staticUrl
-          ? await fetch(staticUrl)
-          : await fetch('/api/tts', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ text, voice, model }),
-            });
+        const response = await fetch(staticUrl);
 
         if (response.ok) {
           const blob = await response.blob();

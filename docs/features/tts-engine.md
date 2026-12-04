@@ -3,7 +3,7 @@
 ## Overview
 OpenAI TTS API를 래핑하는 유틸리티 모듈.
 모든 음성 출력은 이 모듈을 통해서만 이루어져야 한다.
-컴포넌트에서 OpenAI SDK나 `fetch('/api/tts')`를 직접 호출하지 말 것.
+컴포넌트에서 OpenAI SDK를 직접 호출하지 말 것. 사이트는 런타임에 TTS API를 호출하지 않는다(미리 생성한 MP3만 재생).
 
 ## Audio Resolution Pipeline (3-layer cache)
 
@@ -15,9 +15,8 @@ speak(text)
   ├─2─ Static manifest (/audio/manifest.json)  ← CDN-served pre-generated MP3s
   │       key format: "{voice}|{model}|{text}"
   │
-  └─3─ Dynamic API fetch: POST /api/tts        ← fallback, ~500ms
-           └─ OpenAI audio.speech.create()
-           └─ response cached in blob cache (text < 300 chars)
+  └─3─ Per-book manifests (/audio/{bookId}/{bookId}.json)
+           └─ 없으면 무음 (실시간 생성 없음 — 새 문구는 generate-audio.mjs에 추가 후 재생성)
 ```
 
 ## API
@@ -59,21 +58,8 @@ interface VoicePreferences {
 | `tts-1` (default) | Standard | ~300ms |
 | `tts-1-hd` | High definition | ~500ms |
 
-## API Route: POST /api/tts
-Located at `src/app/api/tts/route.ts`.
-
-```typescript
-// Request body
-{ text: string; voice?: string; model?: string }
-
-// Response
-// Content-Type: audio/mpeg  (MP3 binary)
-// Cache-Control: public, max-age=3600
-```
-
-- Input validation: unknown voice/model values fall back to `nova` / `tts-1`
-- Text truncated at 4096 characters (OpenAI limit)
-- OpenAI client instantiated lazily on first request (build succeeds without API key)
+## API Route: POST /api/tts (removed 2026-12-04)
+유료 호출 방지를 위해 삭제. 되살리려면 git 기록에서 `src/app/api/tts/route.ts`를 복구.
 
 ## Audio Pre-Generation Script
 `scripts/generate-audio.mjs` — run with `npm run generate-audio`

@@ -9,6 +9,11 @@ If no typo, set corrected = original and hasTypo = false.
 The explanation should be a short, spoken-friendly sentence in English.`;
 
 export async function POST(request: Request): Promise<Response> {
+  // Typo check calls a paid API — off unless NEXT_PUBLIC_TYPO_CHECK=true
+  if (process.env.NEXT_PUBLIC_TYPO_CHECK !== 'true') {
+    return Response.json({ error: 'Typo check is turned off' }, { status: 503 });
+  }
+
   let text: string;
 
   try {

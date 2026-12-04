@@ -54,6 +54,7 @@ const voiceDictionary = {
     checking: 'Checking your input.',
     noTypo: (text: string): string =>
       `Your input looks correct. Searching for: ${text}.`,
+    searchAsTyped: (text: string): string => `Searching for: ${text}.`,
     hasTypo: (original: string, corrected: string): string =>
       `Did you mean "${corrected}" instead of "${original}"? Press Enter to accept, or Space to retype.`,
     accepted: (corrected: string): string =>
@@ -87,10 +88,11 @@ const voiceDictionary = {
     back: 'Returning to welcome screen.',
     searchFocus: 'Search box. Type a book title or author and press Enter.',
     searching: 'Searching.',
-    searchQuery: (query: string): string => `Searching for ${query}.`,
-    searchFound: (count: number, query: string): string =>
-      `${count} ${count === 1 ? 'book' : 'books'} found for ${query}.`,
-    searchNotFound: (query: string): string => `No books found for ${query}.`,
+    // Search phrases never include the typed query: every line must have
+    // pre-generated audio (scripts/generate-audio.mjs)
+    searchFound: (count: number): string =>
+      `${count} ${count === 1 ? 'book' : 'books'} found.`,
+    searchNotFound: 'No books found.',
     searchResultsNav: 'Press the down arrow to move to search results.',
     searchNoResultsNav: 'Press Escape to return to the library. Press 0 to search again.',
     searchPlaceholder: 'Search books...',

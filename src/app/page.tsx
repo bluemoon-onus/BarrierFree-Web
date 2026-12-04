@@ -290,26 +290,19 @@ export default function HomePage() {
     searchTokenRef.current += 1;
     const token = searchTokenRef.current;
 
-    // Prewarm the query-specific audio while generic "Searching." plays
-    void prewarm([voiceDictionary.library.searchQuery(q)]);
-
+    // Fixed phrases only (no typed query) so every line has pre-generated audio
     void (async () => {
       await speakRef.current(voiceDictionary.library.searching, { priority: 'high' });
       if (token !== searchTokenRef.current) return;
-      await speakRef.current(voiceDictionary.library.searchQuery(q), { priority: 'high' });
-      if (token !== searchTokenRef.current) return;
       if (results.length > 0) {
         await speakRef.current(
-          voiceDictionary.library.searchFound(results.length, q),
+          voiceDictionary.library.searchFound(results.length),
           { priority: 'high' },
         );
         if (token !== searchTokenRef.current) return;
         await speakRef.current(voiceDictionary.library.searchResultsNav, { priority: 'high' });
       } else {
-        await speakRef.current(
-          voiceDictionary.library.searchNotFound(q),
-          { priority: 'high' },
-        );
+        await speakRef.current(voiceDictionary.library.searchNotFound, { priority: 'high' });
         if (token !== searchTokenRef.current) return;
         await speakRef.current(voiceDictionary.library.searchNoResultsNav, { priority: 'high' });
       }
@@ -436,8 +429,11 @@ export default function HomePage() {
                     return;
                   }
                   if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-                    if (e.key.length === 1) {
-                      void speakRef.current(e.key, { priority: 'high' });
+                    // Pre-generated key audio: lowercase a–z, 0–9, "space"
+                    if (e.key === ' ') {
+                      void speakRef.current(voiceDictionary.keyboard.space, { priority: 'high' });
+                    } else if (e.key.length === 1) {
+                      void speakRef.current(e.key.toLowerCase(), { priority: 'high' });
                     } else if (e.key === 'Backspace') {
                       void speakRef.current(voiceDictionary.keyboard.backspace, { priority: 'high' });
                     }

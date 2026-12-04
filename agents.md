@@ -15,7 +15,7 @@ You are a senior frontend engineer building an accessible eBook reader web appli
 - React functional components with hooks only
 - Custom hooks prefix: `use` (e.g., `useMouseZone`, `useKeyboardReader`, `useTTS`)
 - All voice guidance text managed in `src/lib/voiceDictionary.ts`
-- TTS calls centralized in `src/lib/speechUtils.ts` (OpenAI TTS via `/api/tts` route)
+- TTS calls centralized in `src/lib/speechUtils.ts` (pre-generated OpenAI TTS MP3s only — no runtime TTS API)
 - No direct calls to OpenAI SDK from components — always go through `speechUtils.ts`
 - Tailwind CSS for styling, high contrast color scheme
 - All interactive elements must have `aria-label` attributes
@@ -87,8 +87,8 @@ When working on this project, adopt these personas as needed:
 - Color contrast ratio: WCAG AAA (7:1) minimum.
 
 ## Key Technical Decisions
-1. **OpenAI TTS API** — all voice output via `POST /api/tts` → OpenAI `tts-1` / `tts-1-hd` model, returned as MP3 audio
-2. **Three-layer audio caching**: in-memory blob cache → static pre-generated manifest (`/audio/manifest.json`) → dynamic API fetch fallback
+1. **Pre-generated OpenAI TTS** — all voice output is MP3 made ahead of time by `scripts/generate-audio.mjs` (`nova` / `tts-1`); the site never calls a TTS API at runtime
+2. **Audio lookup**: in-memory blob cache → UI manifest (`/audio/manifest.json`) → per-book manifests; no dynamic fallback
 3. **Mouse zone detection**: viewport divided into 5 regions, `mousemove` + 800ms idle detection
 4. **Keyboard reading**: `keydown` event → speak key name via TTS
 5. **Typo correction**: `Enter` key → POST to `/api/typo-check` → Claude Haiku → speak result

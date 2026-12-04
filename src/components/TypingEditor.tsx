@@ -9,6 +9,10 @@ import {
 import { useTTS } from '@/hooks/useTTS';
 import voiceDictionary from '@/lib/voiceDictionary';
 
+// AI typo check calls a paid API. It is off unless NEXT_PUBLIC_TYPO_CHECK=true;
+// while off, the typed text is searched as-is.
+const TYPO_CHECK_ENABLED = process.env.NEXT_PUBLIC_TYPO_CHECK === 'true';
+
 export interface TypingEditorProps {
   isOpen: boolean;
   onClose: () => void;
@@ -75,6 +79,18 @@ export default function TypingEditor({
 
       setCompletionCandidate(emptyResult);
       return emptyResult;
+    }
+
+    if (!TYPO_CHECK_ENABLED) {
+      const asTyped: KeyboardReaderSubmitResult = {
+        hasTypo: false,
+        original: trimmedText,
+        corrected: trimmedText,
+        explanation: voiceDictionary.typoCorrection.searchAsTyped(trimmedText),
+      };
+
+      setCompletionCandidate(asTyped);
+      return asTyped;
     }
 
     const response = await fetch('/api/typo-check', {

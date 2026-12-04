@@ -114,6 +114,9 @@ const uiPhrases = [
   'Press Escape to return to the library. Press 0 to search again.',
   'Searching.',
   'Search cleared.',
+  // Search results — fixed phrases, never the typed query (no live TTS)
+  ...books.map((_, i) => `${i + 1} ${i === 0 ? 'book' : 'books'} found.`),
+  'No books found.',
 
   // Per-book: navigation + selection (library-level UI)
   ...books.map((b, i) => `${i + 1}. ${b.title} by ${b.author}.`),
@@ -139,6 +142,7 @@ const uiPhrases = [
   ...'abcdefghijklmnopqrstuvwxyz'.split(''),
   ...'0123456789'.split(''),
   'delete',
+  'space',
 ];
 
 // ── Section 1: UI phrases → /public/audio/ ───────────────────────────────────

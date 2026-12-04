@@ -610,3 +610,18 @@ Format: Stage > Task > Agent > Status
   - `public/audio/pride-and-prejudice/pride-and-prejudice.json`
   - `public/audio/the-king-in-yellow/the-king-in-yellow.json`
   - 817 MP3 files across per-book folders
+
+---
+
+## [Post-v1.0: Free-only Demo — No Paid API Calls] — 2026-12-04
+- **Status**: ✅ Complete
+- **Agent**: Claude Code
+- **Date**: 2026-12-04
+- **Changes**:
+  - Removed the public `POST /api/tts` route; the site no longer calls OpenAI at runtime
+  - `speechUtils.ts`: no live TTS fallback — text without pre-generated audio stays silent (dev builds log a warning)
+  - Library search announcements use fixed phrases without the typed query: `Searching.` → `N book(s) found.` / `No books found.`
+  - Search box key echo: letters spoken in lowercase (pre-generated a–z), space spoken as `space`
+  - `generate-audio.mjs`: added `1–N book(s) found.`, `No books found.`, `space` (6 new clips)
+  - `/api/typo-check` returns 503 unless `NEXT_PUBLIC_TYPO_CHECK=true` (typo check is paid; UI does not use it)
+  - To restore live TTS later: `git revert` this change and keep `OPENAI_API_KEY` in Vercel
